@@ -90,3 +90,12 @@ export function ChipEditor({ label, cls, items, placeholder, onChange }: {
     </div>
   );
 }
+
+export function PresentToggle({ on, onChange }: { on: boolean; onChange: () => void }) {
+  return (
+    <label className="toggle">
+      <input type="checkbox" checked={on} onChange={onChange} />
+      En la presentación
+    </label>
+  );
+}

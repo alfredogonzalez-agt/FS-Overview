@@ -1,12 +1,14 @@
-import type { View } from '../lib/route';
+import { CopyLink } from './CopyLink';
+import { presentUrl, type View } from '../lib/route';
 
-const TABS: Array<{ view: Exclude<View, 'cover'>; label: string }> = [
+const TABS: Array<{ view: Exclude<View, 'cover' | 'present'>; label: string }> = [
   { view: 'flow', label: 'El flujo' },
   { view: 'board', label: 'Tablero de iniciativas' },
   { view: 'heat', label: 'Mapa de calor' },
 ];
 
-export function Header({ view, go }: { view: View; go: (v: View) => void }) {
+export function Header({ view, go, presentIds, onPresent }: { view: View; go: (v: View) => void; presentIds: string[]; onPresent: () => void }) {
+  const n = presentIds.length;
   return (
     <header className="header">
       <button className="brandbtn" onClick={() => go('cover')} aria-label="Volver a la portada">
@@ -22,6 +24,12 @@ export function Header({ view, go }: { view: View; go: (v: View) => void }) {
           </button>
         ))}
       </nav>
+      <div className="headbtns">
+        <button className="btn solid mini" disabled={!n} onClick={onPresent} title={n ? undefined : 'Marca iniciativas con "En la presentación" para poder presentar'}>
+          ▶ Presentar{n ? ` · ${n}` : ''}
+        </button>
+        {n > 0 && <CopyLink url={presentUrl(presentIds)} />}
+      </div>
     </header>
   );
 }

@@ -226,3 +226,43 @@ button.seg.on { background: var(--yellow); }
 .card .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .kpi-edit { display: flex; flex-direction: column; gap: 16px; }
 .kpi-edit + .kpi-edit { border-top: var(--rule); padding-top: 18px; }
+
+/* Presentación (solo lectura) */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pres { position: fixed; inset: 0; z-index: 10; background: var(--cream); display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+.pres-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 8px 25px; border-bottom: var(--rule); }
+.pres-main { overflow: auto; padding: 32px 25px; }
+.pres-main > div { max-width: 1280px; margin: 0 auto; }
+.pres-bottom { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 10px 25px; border-top: var(--rule); }
+.dots { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+.dot { width: 28px; height: 44px; background: none; border: 0; padding: 0; cursor: pointer; position: relative; }
+.dot::after { content: ''; position: absolute; left: 6px; right: 6px; top: 18px; height: 8px; border: var(--rule); background: var(--cream); }
+.dot.on::after { background: var(--ink); }
+.dot:hover::after { background: var(--yellow); }
+.slide { display: flex; flex-direction: column; gap: 28px; }
+.p-h1 { font-size: clamp(40px, 6vw, 72px); line-height: 1.05; }
+.p-h2 { font-size: clamp(30px, 4vw, 52px); line-height: 1.1; }
+.p-lead { font-size: clamp(18px, 2vw, 24px); line-height: 1.4; max-width: 900px; }
+.p-body { font-size: clamp(16px, 1.6vw, 20px); line-height: 1.5; max-width: 760px; }
+.p-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px 32px; font-size: 18px; }
+.p-list li { display: flex; gap: 12px; align-items: center; border-top: var(--rule); padding: 10px 0; }
+.p-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.p-step { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1.5px dashed var(--ink); color: var(--mute); font-size: 14px; }
+.p-step b { color: var(--ink); font-size: 16px; line-height: 1.25; }
+.p-step.focus { border: 3px solid var(--ink); background: var(--yellow); color: var(--ink); }
+.p-step-init { font-size: 13px; line-height: 1.3; padding-top: 6px; border-top: var(--rule); }
+.hcell.static { cursor: default; width: 200px; min-height: 130px; }
+.hcell.static:hover { text-decoration: none; }
+.hcell.static.focus { outline: 3px solid var(--ink); outline-offset: 2px; }
+.init-slide { flex-direction: row; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+.init-left { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.init-right { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.chip.c-idea { background: var(--tan-soft); }
+.chip.c-discovery { background: var(--blue); }
+.chip.c-in_progress { background: var(--yellow); }
+.chip.c-launched { background: var(--green); }
+.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; min-height: 36px; cursor: pointer; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--ink); cursor: pointer; margin: 0; }
+.headbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 4px 0 4px 8px; }
+.init-right .rev-card { flex: none; }
+.chip.tag { white-space: nowrap; }

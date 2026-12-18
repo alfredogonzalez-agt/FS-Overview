@@ -6,6 +6,8 @@ import { activeSource } from './data/source';
 import type { FlowData } from './data/types';
 import { DataBar } from './components/DataBar';
 import { useFlowStore } from './lib/store';
+import { usePresentSelection } from './lib/present';
+import { Present } from './views/Present';
 import { useRoute } from './lib/route';
 import { Board } from './views/Board';
 import { Cover } from './views/Cover';
@@ -13,10 +15,11 @@ import { Flow } from './views/Flow';
 import { Heat } from './views/Heat';
 
 export default function App() {
-  const { route, go, select } = useRoute();
+  const { route, go, select, present: openPresent } = useRoute();
   const [base, setBase] = useState<FlowData | null>(null);
   const store = useFlowStore(base);
   const { data, update } = store;
+  const pres = usePresentSelection(data ? data.initiatives.map((i) => i.id) : null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -29,12 +32,24 @@ export default function App() {
   }, [route.view]);
 
   const { view, sel } = route;
+
+  if (view === 'present') {
+    return (
+      <MotionConfig reducedMotion="user">
+        {data ? (
+          <Present data={data} ids={route.ids} slide={route.slide} setSlide={(n) => openPresent(route.ids, n, true)} exit={() => go('board')} />
+        ) : (
+          <p className="mute" style={{ padding: 48 }} role="status">{error ? `No se pudieron cargar los datos: ${error}` : 'Cargando…'}</p>
+        )}
+      </MotionConfig>
+    );
+  }
   const hasSel = !!sel;
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="app">
-        <Header view={view} go={go} />
+        <Header view={view} go={go} presentIds={pres.ids} onPresent={() => openPresent(pres.ids)} />
         {data && <DataBar dirty={store.dirty} notice={store.notice} dismiss={store.dismissNotice} exportJson={store.exportJson} importJson={store.importJson} reset={store.reset} />}
         <main>
           {error && <div className="banner" role="alert" style={{ marginTop: 24 }}><span>No se pudieron cargar los datos: {error}</span></div>}
@@ -54,11 +69,11 @@ export default function App() {
                       </div>
                     )}
                     {view === 'flow' && <Flow data={data} sel={sel} select={select} update={update} />}
-                    {view === 'board' && <Board data={data} sel={sel} select={select} update={update} />}
+                    {view === 'board' && <Board data={data} sel={sel} select={select} update={update} present={pres} />}
                     {view === 'heat' && <Heat data={data} sel={sel} select={select} />}
                   </div>
                   <AnimatePresence mode="wait">
-                    {sel ? <Detail key={`${sel.kind}:${sel.id}`} data={data} sel={sel} select={select} update={update} /> : view === 'flow' ? <Hint key="hint" /> : null}
+                    {sel ? <Detail key={`${sel.kind}:${sel.id}`} data={data} sel={sel} select={select} update={update} present={pres} /> : view === 'flow' ? <Hint key="hint" /> : null}
                   </AnimatePresence>
                 </motion.div>
               )}

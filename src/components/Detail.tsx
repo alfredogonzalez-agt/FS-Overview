@@ -6,7 +6,8 @@ import { money } from '../lib/format';
 import { SEVERITIES, SEVERITY_LABEL, STATUSES, STATUS_LABEL } from '../lib/labels';
 import type { Selection } from '../lib/route';
 import { patch, uid, type Update } from '../lib/store';
-import { ChipEditor, ConfirmButton, NumField, TextArea, TextField } from './Fields';
+import { ChipEditor, ConfirmButton, NumField, PresentToggle, TextArea, TextField } from './Fields';
+import type { PresentSelection } from '../lib/present';
 import { KpiCard } from './Kpi';
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
   sel: Selection;
   select: (s: Selection | null) => void;
   update: Update;
+  present: PresentSelection;
 }
 
 const slide = {
@@ -34,7 +36,7 @@ export function newStep(): Step {
   return { id: uid('s'), name: 'Nuevo paso', description: '', systems: [], roles: [], people: [] };
 }
 
-export function Detail({ data, sel, select, update }: Props) {
+export function Detail({ data, sel, select, update, present }: Props) {
   let body: JSX.Element | null = null;
   if (sel.kind === 'step') {
     const step = data.steps.find((s) => s.id === sel.id);
@@ -44,7 +46,7 @@ export function Detail({ data, sel, select, update }: Props) {
     if (pain) body = <PainDetail data={data} pain={pain} select={select} update={update} />;
   } else {
     const init = data.initiatives.find((i) => i.id === sel.id);
-    if (init) body = <InitDetail data={data} init={init} select={select} update={update} />;
+    if (init) body = <InitDetail data={data} init={init} select={select} update={update} present={present} />;
   }
   if (!body) return null;
   return (
@@ -237,7 +239,7 @@ function ValuesField({ values, onChange }: { values: number[]; onChange: (v: num
   );
 }
 
-function InitDetail({ data, init, select, update }: { data: FlowData; init: Initiative; select: Props['select']; update: Update }) {
+function InitDetail({ data, init, select, update, present }: { data: FlowData; init: Initiative; select: Props['select']; update: Update; present: PresentSelection }) {
   const set = (p: Partial<Initiative>) => update((d) => patch(d.initiatives, init.id, p));
   const setKpi = (id: string, p: Partial<Kpi>) => update((d) => {
     const i = d.initiatives.find((x) => x.id === init.id);
@@ -255,6 +257,7 @@ function InitDetail({ data, init, select, update }: { data: FlowData; init: Init
         <span className="chip tag" style={{ background: 'var(--green)' }}>INICIATIVA</span>
         <StepLink data={data} stepId={init.stepId} select={select} />
         <span className="grow" />
+        <PresentToggle on={present.has(init.id)} onChange={() => present.toggle(init.id)} />
         <Close select={select} />
       </div>
       <TextField big label="Iniciativa" value={init.name} placeholder="Nombra esta iniciativa" onChange={(v) => set({ name: v })} />

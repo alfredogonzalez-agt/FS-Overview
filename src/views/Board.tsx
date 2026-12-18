@@ -7,11 +7,13 @@ import type { Selection } from '../lib/route';
 import { patch, type Update } from '../lib/store';
 import { newInit } from '../components/Detail';
 import { STATUSES } from '../lib/labels';
+import type { PresentSelection } from '../lib/present';
+import { PresentToggle } from '../components/Fields';
 
 const cols = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const colAnim = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' as const } } };
 
-export function Board({ data, sel, select, update }: { data: FlowData; sel: Selection | null; select: (s: Selection) => void; update: Update }) {
+export function Board({ data, sel, select, update, present }: { data: FlowData; sel: Selection | null; select: (s: Selection) => void; update: Update; present: PresentSelection }) {
   const move = (i: Initiative, dir: -1 | 1) => update((d) => patch(d.initiatives, i.id, { status: STATUSES[STATUSES.indexOf(i.status) + dir] }));
   const createFor = (p: PainPoint) => { const i = newInit(p.stepId, p.id); update((d) => { d.initiatives.push(i); }); select({ kind: 'init', id: i.id }); };
   const unaddressed = unaddressedPains(data);
@@ -23,6 +25,7 @@ export function Board({ data, sel, select, update }: { data: FlowData; sel: Sele
       <button className="linkbtn" onClick={() => select({ kind: 'init', id: i.id })}>{i.name}</button>
       <span className="mute line">{line(i.stepId)}</span>
       <span className="meta">{i.owner || 'Sin responsable'} · {moneyShort(i.impactMxnYear)}/año</span>
+      <PresentToggle on={present.has(i.id)} onChange={() => present.toggle(i.id)} />
       <div className="actions">
         <button className="btn mini" aria-label="Mover al estado anterior" disabled={i.status === STATUSES[0]} onClick={() => move(i, -1)}>←</button>
         <button className="btn mini" aria-label="Mover al estado siguiente" disabled={i.status === STATUSES[STATUSES.length - 1]} onClick={() => move(i, 1)}>→</button>

@@ -16,6 +16,16 @@ npm run dev      # servidor local
 npm run build    # typecheck + build a dist/
 ```
 
+## Presentación (solo lectura)
+
+Marca iniciativas con **En la presentación** (en el tablero o en su detalle) y pulsa **▶ Presentar**. Se abre una
+presentación a pantalla completa, sin ningún control de edición: portada con resumen, flujo con los pasos resaltados,
+mapa de calor y una diapositiva por iniciativa. Navega con ← → (también Inicio/Fin), **Esc** sale.
+
+La selección viaja en la URL (`#/presentar/0?i=i2,i4,i7`); **Copiar enlace** genera un enlace que abre exactamente esa
+presentación. Quien lo abre ve los datos publicados en `src/data/flow.json`, así que exporta y haz commit de tus
+ediciones antes de compartirlo.
+
 ## Publicación (GitHub Pages)
 
 El workflow `.github/workflows/pages.yml` compila y publica en cada push a `main` o a la rama de desarrollo.
