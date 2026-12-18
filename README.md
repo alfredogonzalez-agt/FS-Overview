@@ -13,8 +13,13 @@ Stack: React 18 + TypeScript + Vite, animaciones con [Motion](https://motion.dev
 ```bash
 npm install
 npm run dev      # servidor local
-npm run build    # typecheck + build a dist/
+npm run build    # typecheck + build a docs/ (lo que sirve GitHub Pages)
 ```
+
+## Publicación (GitHub Pages)
+
+En Settings → Pages: *Deploy from a branch*, tu rama, carpeta **/docs**. Tras cambiar código, corre `npm run build`
+y haz commit de `docs/` para actualizar el sitio.
 
 ## Edición
 
