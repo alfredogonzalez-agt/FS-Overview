@@ -27,7 +27,7 @@ export function Heat({ data, sel, select }: { data: FlowData; sel: Selection | n
           <span>Más</span>
         </div>
       </div>
-      {!totalRevenue && <div className="banner">Aún no hay estimaciones de ingreso. Agrégalas a los puntos de dolor en el JSON de datos para colorear el mapa.</div>}
+      {!totalRevenue && <div className="banner">Aún no hay estimaciones de ingreso. Abre un punto de dolor y captura su ingreso estimado para colorear el mapa.</div>}
 
       <motion.div className="hcells" initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04 } } }}>
         {rows.map((r) => (

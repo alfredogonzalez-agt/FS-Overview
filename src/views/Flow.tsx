@@ -3,16 +3,21 @@ import type { FlowData } from '../data/types';
 import { highestSeverity, initsOf, painsOf } from '../lib/derive';
 import { plural } from '../lib/format';
 import type { Selection } from '../lib/route';
+import type { Update } from '../lib/store';
+import { newStep } from '../components/Detail';
 
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
 const row = { hidden: { opacity: 0, x: -12 }, show: { opacity: 1, x: 0, transition: { duration: 0.28, ease: 'easeOut' as const } } };
 const heatCls = { high: 'h3', medium: 'h2', low: 'h1' } as const;
 
-export function Flow({ data, sel, select }: { data: FlowData; sel: Selection | null; select: (s: Selection) => void }) {
+export function Flow({ data, sel, select, update }: { data: FlowData; sel: Selection | null; select: (s: Selection) => void; update: Update }) {
+  const addStep = () => { const s = newStep(); update((d) => { d.steps.push(s); }); select({ kind: 'step', id: s.id }); };
   return (
     <div>
       <div className="row" style={{ marginBottom: 20 }}>
         <h2 className="pane-title">Flujo · {plural(data.steps.length, 'paso', 'pasos')}</h2>
+        <span className="grow" />
+        <button className="btn solid" onClick={addStep}>+ Añadir paso</button>
       </div>
       <motion.ol className="flow" style={{ listStyle: 'none', margin: 0, padding: 0 }} variants={list} initial="hidden" animate="show">
         {data.steps.map((s, idx) => {
@@ -50,6 +55,10 @@ export function Flow({ data, sel, select }: { data: FlowData; sel: Selection | n
           );
         })}
       </motion.ol>
+      <div className="flow-step" style={{ marginTop: 0 }}>
+        <span style={{ flex: '0 0 30px' }} />
+        <button className="addtile" onClick={addStep}>+ Añadir paso</button>
+      </div>
     </div>
   );
 }

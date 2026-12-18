@@ -4,11 +4,16 @@ import { boardColumns, stepNumber, stepOf, unaddressedPains } from '../lib/deriv
 import { moneyShort, plural } from '../lib/format';
 import { SEVERITY_LABEL, STATUS_LABEL, STATUS_SUB } from '../lib/labels';
 import type { Selection } from '../lib/route';
+import { patch, type Update } from '../lib/store';
+import { newInit } from '../components/Detail';
+import { STATUSES } from '../lib/labels';
 
 const cols = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const colAnim = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' as const } } };
 
-export function Board({ data, sel, select }: { data: FlowData; sel: Selection | null; select: (s: Selection) => void }) {
+export function Board({ data, sel, select, update }: { data: FlowData; sel: Selection | null; select: (s: Selection) => void; update: Update }) {
+  const move = (i: Initiative, dir: -1 | 1) => update((d) => patch(d.initiatives, i.id, { status: STATUSES[STATUSES.indexOf(i.status) + dir] }));
+  const createFor = (p: PainPoint) => { const i = newInit(p.stepId, p.id); update((d) => { d.initiatives.push(i); }); select({ kind: 'init', id: i.id }); };
   const unaddressed = unaddressedPains(data);
   const line = (stepId: string) => `Paso ${stepNumber(data, stepId)} · ${stepOf(data, stepId)?.name ?? ''}`;
   const unRev = unaddressed.reduce((a, p) => a + (p.revenueMxnYear ?? 0), 0);
@@ -18,6 +23,10 @@ export function Board({ data, sel, select }: { data: FlowData; sel: Selection | 
       <button className="linkbtn" onClick={() => select({ kind: 'init', id: i.id })}>{i.name}</button>
       <span className="mute line">{line(i.stepId)}</span>
       <span className="meta">{i.owner || 'Sin responsable'} · {moneyShort(i.impactMxnYear)}/año</span>
+      <div className="actions">
+        <button className="btn mini" aria-label="Mover al estado anterior" disabled={i.status === STATUSES[0]} onClick={() => move(i, -1)}>←</button>
+        <button className="btn mini" aria-label="Mover al estado siguiente" disabled={i.status === STATUSES[STATUSES.length - 1]} onClick={() => move(i, 1)}>→</button>
+      </div>
     </motion.div>
   );
   const painCard = (p: PainPoint) => (
@@ -25,6 +34,7 @@ export function Board({ data, sel, select }: { data: FlowData; sel: Selection | 
       <button className="linkbtn" onClick={() => select({ kind: 'pain', id: p.id })}>{p.title}</button>
       <span className="mute line">{line(p.stepId)}</span>
       <span className="meta">Severidad {SEVERITY_LABEL[p.severity].toLowerCase()} · {moneyShort(p.revenueMxnYear)}/año</span>
+      <div className="actions"><button className="btn mini" onClick={() => createFor(p)}>+ Crear iniciativa</button></div>
     </motion.div>
   );
 

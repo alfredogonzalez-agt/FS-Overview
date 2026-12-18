@@ -4,6 +4,8 @@ import { Header } from './components/Header';
 import { Detail, Hint } from './components/Detail';
 import { activeSource } from './data/source';
 import type { FlowData } from './data/types';
+import { DataBar } from './components/DataBar';
+import { useFlowStore } from './lib/store';
 import { useRoute } from './lib/route';
 import { Board } from './views/Board';
 import { Cover } from './views/Cover';
@@ -12,15 +14,19 @@ import { Heat } from './views/Heat';
 
 export default function App() {
   const { route, go, select } = useRoute();
-  const [data, setData] = useState<FlowData | null>(null);
+  const [base, setBase] = useState<FlowData | null>(null);
+  const store = useFlowStore(base);
+  const { data, update } = store;
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    activeSource.load().then(setData, (e) => setError(String(e?.message ?? e)));
+    activeSource.load().then(setBase, (e) => setError(String(e?.message ?? e)));
   }, []);
 
   // Al cambiar de vista, vuelve al inicio.
-  useEffect(() => window.scrollTo({ top: 0 }), [route.view]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [route.view]);
 
   const { view, sel } = route;
   const hasSel = !!sel;
@@ -29,6 +35,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="app">
         <Header view={view} go={go} />
+        {data && <DataBar dirty={store.dirty} notice={store.notice} dismiss={store.dismissNotice} exportJson={store.exportJson} importJson={store.importJson} reset={store.reset} />}
         <main>
           {error && <div className="banner" role="alert" style={{ marginTop: 24 }}><span>No se pudieron cargar los datos: {error}</span></div>}
           {!data && !error && <p className="mute" style={{ padding: '48px 0' }} role="status">Cargando…</p>}
@@ -43,15 +50,15 @@ export default function App() {
                   <div className={`mainpane ${hasSel ? 'narrow' : 'wide'}`}>
                     {data.mock && (
                       <div className="banner">
-                        <span><b>Datos de demostración.</b> Todo lo que ves aquí (pasos, dolores, cifras y nombres) es inventado para mostrar cómo se comporta el mapa. Reemplaza <code>src/data/flow.json</code> con los datos reales y pon <code>"mock": false</code>.</span>
+                        <span><b>Datos de demostración.</b> Todo lo que ves aquí (pasos, dolores, cifras y nombres) es inventado. Edita lo que quieras: al primer cambio se marcan como tuyos. Exporta el JSON y reemplaza <code>src/data/flow.json</code> para versionarlos.</span>
                       </div>
                     )}
-                    {view === 'flow' && <Flow data={data} sel={sel} select={select} />}
-                    {view === 'board' && <Board data={data} sel={sel} select={select} />}
+                    {view === 'flow' && <Flow data={data} sel={sel} select={select} update={update} />}
+                    {view === 'board' && <Board data={data} sel={sel} select={select} update={update} />}
                     {view === 'heat' && <Heat data={data} sel={sel} select={select} />}
                   </div>
                   <AnimatePresence mode="wait">
-                    {sel ? <Detail key={`${sel.kind}:${sel.id}`} data={data} sel={sel} select={select} /> : view === 'flow' ? <Hint key="hint" /> : null}
+                    {sel ? <Detail key={`${sel.kind}:${sel.id}`} data={data} sel={sel} select={select} update={update} /> : view === 'flow' ? <Hint key="hint" /> : null}
                   </AnimatePresence>
                 </motion.div>
               )}

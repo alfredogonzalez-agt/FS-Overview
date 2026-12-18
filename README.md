@@ -16,9 +16,17 @@ npm run dev      # servidor local
 npm run build    # typecheck + build a dist/
 ```
 
+## Edición
+
+Todo se edita en la propia página: pasos (nombre, descripción, sistemas, roles, personas, orden), puntos de dolor
+(severidad, ingreso, fechas), iniciativas (estado, responsable, impacto, KPIs con gráfica, dolores vinculados) y estados del
+tablero con ← →. Los cambios se guardan en `localStorage` de **este navegador**; para llevarlos al repo usa
+**Exportar JSON**, reemplaza `src/data/flow.json` y haz commit. **Importar JSON** carga un archivo y **Restablecer**
+descarta los cambios locales.
+
 ## Datos
 
-La única fuente de verdad hoy es [`src/data/flow.json`](src/data/flow.json), versionado en el repo.
+La fuente de verdad versionada es [`src/data/flow.json`](src/data/flow.json), versionado en el repo.
 Los datos actuales son **de demostración** (`"mock": true`). Para usar datos reales, reemplaza el JSON
 respetando el modelo de [`src/data/types.ts`](src/data/types.ts) y pon `"mock": false`.
 
